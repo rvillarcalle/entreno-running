@@ -367,7 +367,7 @@ svg text{fill:var(--muted);font-size:10px;font-family:var(--ui)}
     <div class="box" id="calday"></div>
     <div class="legend"><span><i style="background:var(--dot-plan)"></i>Previsto</span><span><i style="background:var(--good)"></i>Hecho</span><span><i style="background:var(--c-race)"></i>Carrera</span></div>
         <div class="warn">Si el coxis, un gemelo o una tibia protestan, repite la semana anterior en vez de avanzar. Un día libre entre sesiones, siempre.</div>
-    <p class="small-note">Todas las sesiones llevan 4-5 min de movilidad y andar antes, y 5 min andando al final. El 20 de diciembre decide si corres los 8 km seguidos.</p>
+    <p class="small-note">Todas las sesiones llevan 4-5 min de movilidad y andar antes, y 5 min andando al final. El 20 de diciembre decide si corres los 7,5 km seguidos.</p>
   </section>
 </div>
 
@@ -428,7 +428,7 @@ document.querySelectorAll('.nav button').forEach(function(b){b.addEventListener(
 (function(){
   var now=new Date();var t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   var days=Math.round((new Date(2026,11,31)-t0)/86400000);
-  $('countdown').textContent=days>0?('Faltan '+days+' días · 8 km'):(days===0?'Hoy es la San Silvestre Toledana':'San Silvestre Toledana 2026');
+  $('countdown').textContent=days>0?('Faltan '+days+' días · 7,5 km'):(days===0?'Hoy es la San Silvestre Toledana':'San Silvestre Toledana 2026');
 })();
 
 /* ---------- toast y modal ---------- */
@@ -1093,7 +1093,7 @@ var weeks=[
  {t:'28 – 31 dic',items:[
   {date:'2026-12-28',x:"15' suave",c:{w:15,r:0,n:1}},
   {date:'2026-12-30',x:"10' + 3 arrancadas",c:{w:10,r:0,n:1}},
-  {date:'2026-12-31',x:'San Silvestre Toledana · 18:00 · 8 km',race:1}]}
+  {date:'2026-12-31',x:'San Silvestre Toledana · 18:00 · 7,5 km',race:1}]}
 ];
 var MONTHS=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 var MIN_M=2026*12+9,MAX_M=2026*12+11;
