@@ -24,9 +24,9 @@
   --fill:rgba(0,0,0,.045); --fill-hi:rgba(0,0,0,.10); --track:rgba(0,0,0,.08); --grid:rgba(0,0,0,.08);
   --nav-bg:rgba(255,255,255,.92); --modal-bg:#ffffff; --wi:rgba(0,0,0,.22); --wi-near:rgba(0,0,0,.5);
   --toast-bg:#14171f; --toast-fg:#ffffff; --sw-off:#d4d8e0; --glow:.13;
-  --c-run:#12a150; --c-walk:#1d8ff2; --c-warm:#d97706; --c-round:#5361e8;
-  --a-run:#22c37a; --a-run2:#0e9f6e; --a-walk:#5ab2ff; --a-walk2:#1d8ff2; --a-warm:#fbbf24; --a-warm2:#f97316;
-  --brand:#b7f032; --brand2:#8fd400; --lime:#b7f032; --ink:#20252d; --lime-text:#5f8a00; --good:#12a150; --bad:#b45309; --warn-bg:rgba(245,158,11,.14); --warn-line:rgba(217,119,6,.35);
+  --c-run:#5f8a00; --c-walk:#3b4656; --c-warm:#0d9488; --c-round:#d97706; --c-race:#d97706; --on-walk:#ffffff; --on-warm:#ffffff; --on-idle:#ffffff;
+  --a-run:#c3f23d; --a-run2:#8fd400; --a-walk:#6b778c; --a-walk2:#343c4a; --a-warm:#2dd4bf; --a-warm2:#0d9488; --a-idle:#5b6579; --a-idle2:#20252d;
+  --brand:#b7f032; --brand2:#8fd400; --lime:#b7f032; --ink:#20252d; --lime-text:#5f8a00; --good:#5f8a00; --bad:#b45309; --warn-bg:rgba(245,158,11,.14); --warn-line:rgba(217,119,6,.35);
   --chart-line:#5361e8; --dot-plan:#5361e8;
   --num:"Barlow Condensed","Oswald","Arial Narrow",system-ui,sans-serif;
   --ui:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
@@ -38,9 +38,9 @@
   --fill:rgba(255,255,255,.05); --fill-hi:rgba(255,255,255,.12); --track:rgba(255,255,255,.08); --grid:rgba(255,255,255,.08);
   --nav-bg:rgba(14,18,27,.94); --modal-bg:#10141e; --wi:rgba(255,255,255,.22); --wi-near:rgba(255,255,255,.5);
   --toast-bg:#e9ecf5; --toast-fg:#10141e; --sw-off:#2a3040; --glow:.20;
-  --c-run:#3cf08f; --c-walk:#4aa8ff; --c-warm:#ffc145; --c-round:#8794ff;
-  --a-run:#3cf08f; --a-run2:#15c39a; --a-walk:#6cbcff; --a-walk2:#2b8cff; --a-warm:#ffd166; --a-warm2:#ff9f1c;
-  --good:#3cf08f; --bad:#ffc145; --warn-bg:rgba(255,193,69,.12); --warn-line:rgba(255,193,69,.3);
+  --c-run:#b7f032; --c-walk:#b7c1d0; --c-warm:#2dd4bf; --c-round:#ffc145; --c-race:#ffc145; --on-walk:#10141e; --on-warm:#06241f; --on-idle:#20252d;
+  --a-run:#c9f542; --a-run2:#9bdc17; --a-walk:#cfd7e3; --a-walk2:#95a1b3; --a-warm:#5eead4; --a-warm2:#14b8a6; --a-idle:#f4f6fb; --a-idle2:#b9c3d1;
+  --good:#b7f032; --bad:#ffc145; --warn-bg:rgba(255,193,69,.12); --warn-line:rgba(255,193,69,.3);
   --chart-line:#8794ff; --dot-plan:#8794ff; --lime-text:#b7f032;
   color-scheme:dark;
 }
@@ -81,13 +81,11 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 details>summary{cursor:pointer;font-family:var(--num);font-weight:700;font-size:17px;letter-spacing:.06em;text-transform:uppercase}
 
 /* cronómetro */
-.timer{position:relative;--accent:#b7f032;--accent2:#8fd400;--accent-text:var(--accent2)}
-.timer[data-phase="idle"]{--accent-text:var(--lime-text)}
-.timer[data-phase="idle"] .play svg{fill:var(--ink)}
+.timer{position:relative;--accent:var(--a-idle);--accent2:var(--a-idle2);--accent-text:var(--a-idle2);--on-accent:var(--on-idle)}
 :root[data-theme="dark"] .timer{--accent-text:var(--accent)}
-.timer[data-phase="run"]{--accent:var(--a-run);--accent2:var(--a-run2)}
-.timer[data-phase="walk"]{--accent:var(--a-walk);--accent2:var(--a-walk2)}
-.timer[data-phase="warm"]{--accent:var(--a-warm);--accent2:var(--a-warm2)}
+.timer[data-phase="run"]{--accent:var(--a-run);--accent2:var(--a-run2);--accent-text:var(--lime-text);--on-accent:var(--ink)}
+.timer[data-phase="walk"]{--accent:var(--a-walk);--accent2:var(--a-walk2);--on-accent:var(--on-walk)}
+.timer[data-phase="warm"]{--accent:var(--a-warm);--accent2:var(--a-warm2);--on-accent:var(--on-warm)}
 .timer>*:not(.glow){position:relative;z-index:1}
 .glow{position:absolute;left:50%;top:0;width:520px;height:520px;transform:translateX(-50%);pointer-events:none;z-index:0;
   background:radial-gradient(closest-side,var(--accent),transparent 70%);opacity:var(--glow);filter:blur(18px);transition:opacity .4s}
@@ -117,7 +115,7 @@ details>summary{cursor:pointer;font-family:var(--num);font-weight:700;font-size:
 .play{width:96px;height:96px;border-radius:50%;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;
   background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 14px 34px color-mix(in srgb,var(--accent2) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .12s}
 .play:active{transform:scale(.94)}
-.play svg{width:38px;height:38px;fill:#fff}
+.play svg{width:38px;height:38px;fill:var(--on-accent)}
 .round-btn{width:60px;height:60px;border-radius:50%;border:1px solid var(--line);background:var(--fill);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity .2s}
 .round-btn:active{background:var(--fill-hi)}
 .round-btn svg{width:24px;height:24px;fill:var(--text)}
@@ -160,7 +158,7 @@ details>summary{cursor:pointer;font-family:var(--num);font-weight:700;font-size:
 .plan-item input[type=checkbox]{width:22px;height:22px;padding:0;accent-color:var(--c-run)}
 .plan-item .day{font-weight:600;font-size:12px;color:var(--muted);letter-spacing:.04em}
 .plan-item.done .txt{text-decoration:line-through;color:var(--dim)}
-.plan-item.race .txt{font-weight:700;color:var(--c-warm)}
+.plan-item.race .txt{font-weight:700;color:var(--c-race)}
 svg text{fill:var(--muted);font-size:10px;font-family:var(--ui)}
 
 /* calendario estilo iOS */
@@ -179,7 +177,7 @@ svg text{fill:var(--muted);font-size:10px;font-family:var(--ui)}
 .day.sel:not(.today) .dn{background:var(--text);color:var(--bg);font-weight:600}
 .dots{display:flex;gap:3px;height:6px}
 .dots i{width:6px;height:6px;border-radius:50%}
-.dots i.b{background:var(--dot-plan)}.dots i.g{background:var(--good)}.dots i.o{background:var(--c-warm)}
+.dots i.b{background:var(--dot-plan)}.dots i.g{background:var(--good)}.dots i.o{background:var(--c-race)}
 .sess{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
@@ -214,7 +212,7 @@ svg text{fill:var(--muted);font-size:10px;font-family:var(--ui)}
 .wi.sel{color:var(--text);font-weight:700;font-size:46px}
 .band{position:absolute;left:0;right:0;top:92px;height:46px;border-radius:14px;background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 40%,transparent);pointer-events:none}
 .colon{align-self:center;font-family:var(--num);font-weight:700;font-size:44px;color:var(--text);margin-top:-4px;z-index:2}
-.done{width:100%;height:56px;border:0;border-radius:18px;font-size:16px;font-weight:700;letter-spacing:.04em;color:#06140d;cursor:pointer;
+.done{width:100%;height:56px;border:0;border-radius:18px;font-size:16px;font-weight:700;letter-spacing:.04em;color:var(--on-c,#06140d);cursor:pointer;
   background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 70%,#fff));box-shadow:0 10px 26px color-mix(in srgb,var(--c) 35%,transparent)}
 .done.neutral{color:var(--text);background:var(--fill);box-shadow:none}
 .opt{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 0;border-bottom:1px solid var(--line)}
@@ -355,7 +353,7 @@ svg text{fill:var(--muted);font-size:10px;font-family:var(--ui)}
   <section id="tab-plan" hidden>
     <div class="box" id="cal" style="gap:2px;padding:14px 10px 10px"></div>
     <div class="box" id="calday"></div>
-    <div class="legend"><span><i style="background:var(--dot-plan)"></i>Previsto</span><span><i style="background:var(--good)"></i>Hecho</span><span><i style="background:var(--c-warm)"></i>Carrera</span></div>
+    <div class="legend"><span><i style="background:var(--dot-plan)"></i>Previsto</span><span><i style="background:var(--good)"></i>Hecho</span><span><i style="background:var(--c-race)"></i>Carrera</span></div>
         <div class="warn">Si el coxis, un gemelo o una tibia protestan, repite la semana anterior en vez de avanzar. Un día libre entre sesiones, siempre.</div>
     <p class="small-note">Todas las sesiones llevan 4-5 min de movilidad y andar antes, y 5 min andando al final. El 20 de diciembre decide si corres los 8 km seguidos.</p>
   </section>
@@ -424,7 +422,7 @@ document.querySelectorAll('.nav button').forEach(function(b){b.addEventListener(
 var toastT=null;
 function toast(t){var el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('on')},2300)}
 var scrim=$('scrim'),modal=$('modal');
-function openModal(html,color){modal.style.setProperty('--c',color||'var(--brand)');modal.innerHTML=html;scrim.classList.add('on');modal.classList.add('on')}
+function openModal(html,color,on){modal.style.setProperty('--c',color||'var(--brand)');modal.style.setProperty('--on-c',on||'#20252d');modal.innerHTML=html;scrim.classList.add('on');modal.classList.add('on')}
 function closeModal(){scrim.classList.remove('on');modal.classList.remove('on')}
 scrim.addEventListener('click',closeModal);
 
@@ -716,18 +714,18 @@ function makeWheel(count,padZero,start,onSettle){
   return{el:el,get:function(){return idx()+start},set:function(v){var i=Math.max(0,Math.min(count-1,v-start));el.scrollTop=i*H;mark(i)}};
 }
 var META={
-  wu:{t:'Calentamiento',time:true,min:0,color:'var(--c-warm)'},
-  cd:{t:'Enfriamiento',time:true,min:0,color:'var(--c-warm)'},
-  w :{t:'Correr',time:true,min:5,color:'var(--c-run)'},
-  r :{t:'Andar entre rondas',time:true,min:0,color:'var(--c-walk)'},
-  n :{t:'Rondas de correr',time:false,min:1,max:99,unit:'rondas',color:'var(--c-round)'}
+  wu:{t:'Calentamiento',time:true,min:0,color:'var(--c-warm)',on:'var(--on-warm)'},
+  cd:{t:'Enfriamiento',time:true,min:0,color:'var(--c-warm)',on:'var(--on-warm)'},
+  w :{t:'Correr',time:true,min:5,color:'var(--a-run2)',on:'#20252d'},
+  r :{t:'Andar entre rondas',time:true,min:0,color:'var(--c-walk)',on:'var(--on-walk)'},
+  n :{t:'Rondas de correr',time:false,min:1,max:99,unit:'rondas',color:'var(--c-round)',on:'#20252d'}
 };
 document.querySelectorAll('.card[data-k]').forEach(function(b){b.addEventListener('click',function(){editKey(b.getAttribute('data-k'))})});
 function setCfg(c){Object.assign(data.cfg,c);save();renderCfg()}
 function editKey(k){
   var m=META[k];
   openModal('<div class="grab"></div><div class="mh"><span class="dot"></span><h2>'+m.t+'</h2></div>'+
-    '<p class="mtotal" id="mt"></p><div class="wheels" id="wheels"></div><button class="done" id="mdone">Listo</button>',m.color);
+    '<p class="mtotal" id="mt"></p><div class="wheels" id="wheels"></div><button class="done" id="mdone">Listo</button>',m.color,m.on);
   var wrap=$('wheels'),mt=$('mt');
   function upd(){mt.textContent='Duración total: '+fmt(totalOf(buildPhases(data.cfg)))}
   upd();
