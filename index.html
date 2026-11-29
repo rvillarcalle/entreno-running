@@ -88,6 +88,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .chips button.on{background:var(--brand);border-color:var(--brand2);color:var(--ink);font-weight:700}
 .chips.num button{min-width:38px;padding:7px 0;text-align:center}
 .svline{color:var(--muted);font-size:12.5px}
+.tinp{font:inherit;font-size:13px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--fill);color:var(--text);margin-left:6px;width:auto}
 details>summary{cursor:pointer;font-family:var(--num);font-weight:700;font-size:17px;letter-spacing:.06em;text-transform:uppercase}
 
 /* cronómetro */
@@ -328,6 +329,7 @@ svg text{fill:var(--muted);font-size:10px;font-family:var(--ui)}
       <summary>Añadir sesión</summary>
       <div class="form" style="margin-top:12px">
         <label>Fecha<input id="f-date" type="date"></label>
+        <label>Hora del feedback<input id="f-time" type="time"></label>
         <label>Tipo<select id="f-kind"><option value="run">Correr</option><option value="walk">Andar</option></select></label>
         <label>Minutos<input id="f-min" type="number" inputmode="numeric" min="0" value="20"></label>
         <label>Segundos<input id="f-sec" type="number" inputmode="numeric" min="0" max="59" value="0"></label>
@@ -973,10 +975,11 @@ function svText(v){
   if(v.zones&&v.zones.length)a.push('molestias: '+v.zones.join(', ').toLowerCase());
   return a.join(' · ');
 }
+function nowHM(){var d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())}
 function openForm(p){
   p=p||{};
   $('addbox').open=true;
-  $('f-date').value=p.date||today();
+  $('f-date').value=p.date||today();$('f-time').value=nowHM();
   $('f-kind').value=p.kind||'run';
   $('f-min').value=p.min!=null?p.min:20;
   $('f-sec').value=p.sec!=null?p.sec:0;
@@ -990,7 +993,7 @@ $('f-add').addEventListener('click',function(){
   var km=parseFloat(String($('f-km').value).replace(',','.'));
   var min=parseInt($('f-min').value,10)||0,sec=parseInt($('f-sec').value,10)||0;
   if(!isFinite(km)||km<=0||(min*60+sec)<=0){$('f-km').focus();return}
-  data.sessions.push({id:'u'+Date.now(),date:$('f-date').value||today(),kind:$('f-kind').value,min:min,sec:sec,km:km,pain:SV.pain!==undefined?String(SV.pain):'',note:$('f-note').value,survey:svOut()});
+  data.sessions.push({id:'u'+Date.now(),date:$('f-date').value||today(),kind:$('f-kind').value,min:min,sec:sec,km:km,pain:SV.pain!==undefined?String(SV.pain):'',note:$('f-note').value,survey:svOut(),hora:$('f-time').value||''});
   save();$('addbox').open=false;renderLog();
 });
 function secs(s){return s.min*60+s.sec}
@@ -1007,13 +1010,19 @@ function renderLog(){
   for(var i=rows.length-1;i>=0;i--){
     var r=rows[i],s=r.s,dl='';
     if(r.delta!=null){var d=Math.round(r.delta);dl='<div class="delta '+(d<=0?'good':'bad')+'">'+(d<=0?'▼ ':'▲ ')+Math.abs(d)+' s/km</div>'}
-    h+='<div class="row"><div><span class="d">'+esc(fmtDate(s.date))+'</span><span class="tag">'+(s.kind==='run'?'correr':'andar')+'</span><br>'+
+    h+='<div class="row"><div><span class="d">'+esc(fmtDate(s.date))+'</span><span class="tag">'+(s.hora?esc(s.hora):'sin hora')+'</span><span class="tag">'+(s.kind==='run'?'correr':'andar')+'</span><br>'+
        Number(s.km).toFixed(2).replace('.',',')+' km · '+fmt(secs(s))+(s.pain!==''&&s.pain!=null?' · dolor '+esc(s.pain)+'/10':'')+'</div>'+
        '<div><div class="pace">'+pace(r.p)+'<span class="small-note"> /km</span></div>'+dl+'</div>'+
-       (s.survey?'<div class="n svline">'+esc(svText(s.survey))+'</div>':'')+(s.note?'<div class="n">'+esc(s.note)+'</div>':'')+
+       '<div class="n svline">Hora del feedback <input type="time" class="tinp" data-time="'+esc(s.id)+'" value="'+esc(s.hora||'')+'"></div>'+(s.survey?'<div class="n svline">'+esc(svText(s.survey))+'</div>':'')+(s.note?'<div class="n">'+esc(s.note)+'</div>':'')+
        '<div class="n"><button class="btn small" data-del="'+esc(s.id)+'">Borrar</button></div></div>';
   }
   $('list').innerHTML=h||'<p class="small-note">Aún no hay sesiones.</p>';
+  $('list').querySelectorAll('[data-time]').forEach(function(i){
+    i.addEventListener('change',function(){
+      var id=i.dataset.time;data.sessions.forEach(function(x){if(String(x.id)===id)x.hora=i.value});
+      save();renderLog();
+    });
+  });
   $('list').querySelectorAll('[data-del]').forEach(function(b){
     b.addEventListener('click',function(){
       if(b.dataset.armed){data.sessions=data.sessions.filter(function(x){return x.id!==b.dataset.del});save();renderLog()}
@@ -1183,7 +1192,7 @@ function schedulePush(){if(!sb||!user||pulling)return;clearTimeout(pushT);pushT=
 async function pushAll(){
   if(!sb||!user)return;
   try{
-    var rows=data.sessions.map(function(s){return{id:String(s.id),user_id:user.id,date:s.date,kind:s.kind,min:s.min|0,sec:s.sec|0,km:Number(s.km),pain:String(s.pain==null?'':s.pain),note:s.note||'',survey:s.survey||null}});
+    var rows=data.sessions.map(function(s){return{id:String(s.id),user_id:user.id,date:s.date,kind:s.kind,min:s.min|0,sec:s.sec|0,km:Number(s.km),pain:String(s.pain==null?'':s.pain),note:s.note||'',survey:s.survey||null,hora:s.hora||null}});
     if(rows.length){var r=await sb.from('sessions').upsert(rows,{onConflict:'user_id,id'});if(r.error)throw r.error}
     var ex=await sb.from('sessions').select('id');if(ex.error)throw ex.error;
     var keep={};data.sessions.forEach(function(s){keep[String(s.id)]=1});
@@ -1203,7 +1212,7 @@ async function pullAll(){
     if(!st.data){pulling=false;await pushAll();return}
     var ss=await sb.from('sessions').select('*').order('date');
     if(ss.error)throw ss.error;
-    data.sessions=ss.data.map(function(r){return{id:r.id,date:r.date,kind:r.kind,min:r.min,sec:r.sec,km:Number(r.km),pain:r.pain,note:r.note,survey:r.survey||null}});
+    data.sessions=ss.data.map(function(r){return{id:r.id,date:r.date,kind:r.kind,min:r.min,sec:r.sec,km:Number(r.km),pain:r.pain,note:r.note,survey:r.survey||null,hora:r.hora||''}});
     data.done=st.data.done||{};
     if(st.data.cfg&&st.data.cfg.w)data.cfg=Object.assign({},DEF,st.data.cfg,{wu:0,cd:0});
     try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
