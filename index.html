@@ -23,7 +23,7 @@
   --text:#14171f; --muted:#6a7282; --dim:#98a0ae;
   --fill:rgba(0,0,0,.045); --fill-hi:rgba(0,0,0,.10); --track:rgba(0,0,0,.08); --grid:rgba(0,0,0,.08);
   --nav-bg:rgba(255,255,255,.92); --modal-bg:#ffffff; --wi:rgba(0,0,0,.22); --wi-near:rgba(0,0,0,.5);
-  --toast-bg:#14171f; --toast-fg:#ffffff; --sw-off:#d4d8e0; --glow:.13;
+  --c-rest:#8791a3; --toast-bg:#14171f; --toast-fg:#ffffff; --sw-off:#d4d8e0; --glow:.13;
   --c-run:#2563eb; --c-walk:#0d9488; --c-warm:#d97706; --c-round:#7c3aed; --c-race:#d97706; --on-run:#ffffff; --on-walk:#ffffff; --on-warm:#2a1800; --on-round:#ffffff; --on-idle:#ffffff;
   --a-run:#3b82f6; --a-run2:#1d4ed8; --a-walk:#14b8a6; --a-walk2:#0f766e; --a-warm:#fbbf24; --a-warm2:#d97706; --a-idle:#5b6579; --a-idle2:#20252d;
   --brand:#b7f032; --brand2:#8fd400; --lime:#b7f032; --ink:#20252d; --lime-text:#5f8a00; --good:#5f8a00; --bad:#b45309; --warn-bg:rgba(245,158,11,.14); --warn-line:rgba(217,119,6,.35);
@@ -37,7 +37,7 @@
   --text:#f4f6fb; --muted:#8a92a8; --dim:#5b6378;
   --fill:rgba(255,255,255,.05); --fill-hi:rgba(255,255,255,.12); --track:rgba(255,255,255,.08); --grid:rgba(255,255,255,.08);
   --nav-bg:rgba(14,18,27,.94); --modal-bg:#10141e; --wi:rgba(255,255,255,.22); --wi-near:rgba(255,255,255,.5);
-  --toast-bg:#e9ecf5; --toast-fg:#10141e; --sw-off:#2a3040; --glow:.20;
+  --c-rest:#7d879b; --toast-bg:#e9ecf5; --toast-fg:#10141e; --sw-off:#2a3040; --glow:.20;
   --c-run:#60a5fa; --c-walk:#2dd4bf; --c-warm:#fbbf24; --c-round:#a78bfa; --c-race:#ffc145; --on-run:#071a33; --on-walk:#06241f; --on-warm:#2a1800; --on-round:#1b1033; --on-idle:#20252d;
   --a-run:#7db6ff; --a-run2:#3b82f6; --a-walk:#5eead4; --a-walk2:#14b8a6; --a-warm:#fcd34d; --a-warm2:#f59e0b; --a-idle:#f4f6fb; --a-idle2:#b9c3d1;
   --good:#b7f032; --bad:#ffc145; --warn-bg:rgba(255,193,69,.12); --warn-line:rgba(255,193,69,.3);
@@ -184,13 +184,20 @@ svg text{fill:var(--muted);font-size:10px;font-family:var(--ui)}
 .cal-today{border:0;background:transparent;color:var(--lime-text);font-weight:600;font-size:16px;padding:8px 6px;cursor:pointer}
 .dow{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:11px;font-weight:600;color:var(--muted);padding:6px 0;border-bottom:1px solid var(--line)}
 .days{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px;padding-top:6px}
-.day{border:0;background:transparent;color:var(--text);display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 0 2px;min-height:54px;cursor:pointer;font-family:inherit}
+.day{border:0;background:transparent;color:var(--text);display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 0 2px;min-height:58px;cursor:pointer;font-family:inherit}
 .dn{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:500;font-variant-numeric:tabular-nums}
 .day.today .dn{background:var(--lime);color:var(--ink);font-weight:600}
 .day.sel:not(.today) .dn{background:var(--text);color:var(--bg);font-weight:600}
-.dots{display:flex;gap:3px;height:6px}
-.dots i{width:6px;height:6px;border-radius:50%}
-.dots i.b{background:var(--dot-plan)}.dots i.g{background:var(--good)}.dots i.o{background:var(--c-race)}
+.pills{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;min-height:12px}
+.pill{width:28px;height:5px;border-radius:99px;background:var(--pc);opacity:.28}
+.pill.on{opacity:1}
+.pill.race{width:32px;box-shadow:0 0 0 1.5px var(--c-race)}
+.k-run{--pc:var(--c-run)}.k-str{--pc:var(--c-round)}.k-rest{--pc:var(--c-rest)}
+.ptag{display:inline-block;white-space:nowrap;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 9px;border-radius:99px;color:#fff;background:var(--pc);opacity:.3;margin-right:8px}
+.ptag.on{opacity:1}
+.k-run .ptag,.ptag.k-run{color:var(--on-run)}.ptag.k-str{color:var(--on-round)}.ptag.k-rest{color:#fff}
+.plan-item .dsc{display:block;font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.4}
+.legend .pill{display:inline-block;width:22px}
 .sess{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
@@ -372,9 +379,9 @@ button.done.neutral{color:var(--text);background:var(--fill);box-shadow:none}
   <section id="tab-plan" hidden>
     <div class="box" id="cal" style="gap:2px;padding:14px 10px 10px"></div>
     <div class="box" id="calday"></div>
-    <div class="legend"><span><i style="background:var(--dot-plan)"></i>Previsto</span><span><i style="background:var(--good)"></i>Hecho</span><span><i style="background:var(--c-race)"></i>Carrera</span></div>
+    <div class="legend"><span><i class="pill on k-run"></i>Running</span><span><i class="pill on k-str"></i>Musculación</span><span><i class="pill on k-rest"></i>Descanso</span><span style="flex-basis:100%"><i class="pill k-run"></i> transparente = pendiente · color pleno = hecho</span></div>
         <div class="warn">Si el coxis, un gemelo o una tibia protestan, repite la semana anterior en vez de avanzar. Un día libre entre sesiones, siempre.</div>
-    <p class="small-note">Todas las sesiones llevan 4-5 min de movilidad y andar antes, y 5 min andando al final. El 20 de diciembre decide si corres los 7,5 km seguidos.</p>
+    <p class="small-note">Cada sesión de running lleva calentamiento de 5' andando y 5' andando al final. El 20 de diciembre decide cómo afrontas los 7,5 km.</p>
   </section>
   </main>
   <nav class="nav" role="tablist">
@@ -1107,26 +1114,30 @@ $('b-import').addEventListener('click',function(){
 /* ---------- plan (calendario estilo iOS) ---------- */
 var weeks=[
  {t:'30 nov – 6 dic',items:[
-  {date:'2026-11-30',x:'Descanso total'},
-  {date:'2026-12-01',x:"5' corro / 1' ando ×3",c:{w:5,r:1,n:3}},
-  {date:'2026-12-02',x:"Fuerza en casa (15')"},
-  {date:'2026-12-04',x:"4'/1' ×4, antes de las 20:00",c:{w:4,r:1,n:4}},
-  {date:'2026-12-06',x:"5'/1' ×3, muy tranquila",c:{w:5,r:1,n:3}}]},
+  {date:'2026-11-30',k:'rest',x:"Descanso total",d:"Descansa. Si el coxis molesta, nada de sentarte en superficies duras."},
+  {date:'2026-12-01',k:'run',x:"5' corro / 1' ando ×3",d:"Calienta 5' andando y 1' de movilidad de tobillo y cadera. Esfuerzo 4-5/10: tienes que poder hablar en frases enteras. Vuelta a la calma: 5' andando.",c:{w:5,r:1,n:3}},
+  {date:'2026-12-02',k:'str',x:"Fuerza en casa (20')",d:"20': 3 rondas de sentadilla a silla ×10, zancada atrás ×8 por pierna, puente de glúteo ×12, elevación de talones ×15 y plancha 20-30\". Sin dolor: si algo molesta, sáltalo."},
+  {date:'2026-12-04',k:'run',x:"5' corro / 1' ando ×3, antes de las 20:00",d:"Calienta 5' andando y 1' de movilidad de tobillo y cadera. Mismo ritmo cómodo que el martes. Vuelta a la calma: 5' andando.",c:{w:5,r:1,n:3}},
+  {date:'2026-12-06',k:'run',x:"Larga suave: 5' corro / 1' ando ×4",d:"Calienta 5' andando y 1' de movilidad de tobillo y cadera. Sesión larga de la semana: más lenta que las demás, esfuerzo 4/10. Vuelta a la calma: 5' andando.",c:{w:5,r:1,n:4}}]},
  {t:'7 – 13 dic',items:[
-  {date:'2026-12-08',x:"6'/1' ×3",c:{w:6,r:1,n:3}},
-  {date:'2026-12-10',x:"8'/1' ×2",c:{w:8,r:1,n:2}},
-  {date:'2026-12-12',x:"6'/1' ×3",c:{w:6,r:1,n:3}}]},
+  {date:'2026-12-08',k:'run',x:"6' corro / 1' ando ×3",d:"Calienta 5' andando y 1' de movilidad de tobillo y cadera. Primer paso a bloques de 6'. Esfuerzo 5/10. Vuelta a la calma: 5' andando.",c:{w:6,r:1,n:3}},
+  {date:'2026-12-09',k:'str',x:"Fuerza en casa (20')",d:"20': 3 rondas de sentadilla a silla ×10, zancada atrás ×8 por pierna, puente de glúteo ×12, elevación de talones ×15 y plancha 20-30\". Sin dolor: si algo molesta, sáltalo."},
+  {date:'2026-12-11',k:'run',x:"6' corro / 1' ando ×2, suave",d:"Calienta 5' andando y 1' de movilidad de tobillo y cadera. Sesión corta y fácil: llegas fresco a la larga del domingo. Vuelta a la calma: 5' andando.",c:{w:6,r:1,n:2}},
+  {date:'2026-12-13',k:'run',x:"Larga suave: 8' corro / 1' ando ×3",d:"Calienta 5' andando y 1' de movilidad de tobillo y cadera. Bloques de 8' muy tranquilos, esfuerzo 4-5/10. Si no puedes hablar, baja el ritmo. Vuelta a la calma: 5' andando.",c:{w:8,r:1,n:3}}]},
  {t:'14 – 20 dic',items:[
-  {date:'2026-12-15',x:"10'/1' ×2",c:{w:10,r:1,n:2}},
-  {date:'2026-12-17',x:"12'/1' ×2",c:{w:12,r:1,n:2}},
-  {date:'2026-12-20',x:"Control: 15' seguidos, ritmo cómodo",c:{w:15,r:0,n:1},race:1}]},
+  {date:'2026-12-15',k:'run',x:"10' corro / 1' ando ×2",d:"Calienta 5' andando y 1' de movilidad de tobillo y cadera. Bloques de 10' a esfuerzo 5/10. Vuelta a la calma: 5' andando.",c:{w:10,r:1,n:2}},
+  {date:'2026-12-16',k:'str',x:"Fuerza en casa (20')",d:"20': 3 rondas de sentadilla a silla ×10, zancada atrás ×8 por pierna, puente de glúteo ×12, elevación de talones ×15 y plancha 20-30\". Sin dolor: si algo molesta, sáltalo."},
+  {date:'2026-12-18',k:'run',x:"8' corro / 1' ando ×2, suave",d:"Calienta 5' andando y 1' de movilidad de tobillo y cadera. Fácil: dos días antes del control. No fuerces. Vuelta a la calma: 5' andando.",c:{w:8,r:1,n:2}},
+  {date:'2026-12-20',k:'run',x:"Control: 15' seguidos, ritmo cómodo",d:"Calienta 5' andando y 1' de movilidad de tobillo y cadera. Corre 15' sin parar a esfuerzo 5-6/10. Si a los 15' vas con esfuerzo 5 o menos, sigue hasta 20' como máximo. Apunta distancia, esfuerzo y molestias. Vuelta a la calma: 5' andando.",c:{w:15,r:0,n:1},race:1}]},
  {t:'21 – 27 dic',items:[
-  {date:'2026-12-22',x:"20' suaves + 3 arrancadas de 20\"",c:{w:20,r:0,n:1}},
-  {date:'2026-12-24',x:"20' suaves + 3 arrancadas de 20\"",c:{w:20,r:0,n:1}}]},
+  {date:'2026-12-22',k:'run',x:"20' seguidos, suave",d:"Calienta 5' andando y 1' de movilidad de tobillo y cadera. Si el control salió bien. Si no, haz 10' corro / 1' ando ×2. Vuelta a la calma: 5' andando.",c:{w:20,r:0,n:1}},
+  {date:'2026-12-23',k:'str',x:"Fuerza ligera (15')",d:"15': 2 rondas del circuito de siempre, con menos repeticiones. Sin llegar al cansancio."},
+  {date:'2026-12-25',k:'run',x:"15' seguidos, muy suave",d:"Calienta 5' andando y 1' de movilidad de tobillo y cadera. Navidad: si no puedes, muévela al sábado 26 o sáltala. Vuelta a la calma: 5' andando.",c:{w:15,r:0,n:1}},
+  {date:'2026-12-27',k:'run',x:"Última larga: 20' seguidos + 3 rectas",d:"Calienta 5' andando y 1' de movilidad de tobillo y cadera. 20' suaves y al final 3 rectas de 20\" algo más rápidas, con 1' andando entre ellas. Es tu última tirada larga. Vuelta a la calma: 5' andando.",c:{w:20,r:0,n:1}}]},
  {t:'28 – 31 dic',items:[
-  {date:'2026-12-28',x:"15' suave",c:{w:15,r:0,n:1}},
-  {date:'2026-12-30',x:"10' + 3 arrancadas",c:{w:10,r:0,n:1}},
-  {date:'2026-12-31',x:'San Silvestre Toledana · 18:00 · 7,5 km',race:1}]}
+  {date:'2026-12-29',k:'run',x:"12' suaves + 3 rectas",d:"Calienta 5' andando y 1' de movilidad de tobillo y cadera. 12' muy suaves y 3 rectas de 20\". Solo para activar las piernas. Vuelta a la calma: 5' andando.",c:{w:12,r:0,n:1}},
+  {date:'2026-12-30',k:'rest',x:"Descanso + movilidad (10')",d:"Descanso total. 10' de movilidad suave si quieres. Deja preparada la ropa y el dorsal."},
+  {date:'2026-12-31',k:'run',x:"San Silvestre Toledana · 18:00 · 7,5 km",d:"Calentamiento: 10' andando + 2' trotando muy suave + 3 movilidades. Salida lenta: primer km a 7:00-7:15/km. Mantén ritmo constante hasta el km 5. En las cuestas del casco, zancada corta. Meta en Bisagra.",race:1}]}
 ];
 var MONTHS=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 var MIN_M=2026*12+9,MAX_M=2026*12+11;
@@ -1136,6 +1147,24 @@ function planMap(){
   var m={};
   weeks.forEach(function(w,wi){w.items.forEach(function(it,ii){(m[it.date]=m[it.date]||[]).push({id:'p'+wi+'_'+ii,it:it})})});
   return m;
+}
+var KN={run:'Running',str:'Musculación',rest:'Descanso'};
+var PLAN_A='2026-11-30',PLAN_B='2026-12-31';
+function dayPills(ds,pm,lg,td){
+  var out=[],ps=pm[ds]||[],ls=lg[ds]||[];
+  var ranLogged=ls.some(function(x){return x.kind==='run'});
+  ps.forEach(function(p){
+    var k=p.it.k||'run',on;
+    if(k==='run')on=!!data.done[p.id]||ranLogged;
+    else if(k==='str')on=!!data.done[p.id];
+    else on=ds<=td;
+    out.push({k:k,on:on,race:!!p.it.race});
+  });
+  if(!ps.length){
+    if(ranLogged)out.push({k:'run',on:true});
+    else if(ds>=PLAN_A&&ds<=PLAN_B)out.push({k:'rest',on:ds<=td});
+  }
+  return out;
 }
 function clampMonth(k){return Math.max(MIN_M,Math.min(MAX_M,k))}
 function setMonth(k){
@@ -1158,11 +1187,9 @@ function renderPlan(){
   for(var i=0;i<off;i++)h+='<span></span>';
   for(var d=1;d<=dim;d++){
     var ds=calM.y+'-'+pad(calM.m+1)+'-'+pad(d);
-    var ps=pm[ds]||[],ls=lg[ds]||[],dots=[],anyDone=false;
-    ps.forEach(function(p){var dn=!!data.done[p.id];if(dn)anyDone=true;dots.push(dn?'g':(p.it.race?'o':'b'))});
-    if(ls.length&&!anyDone)dots.push('g');
-    h+='<button class="day'+(ds===td?' today':'')+(ds===calSel?' sel':'')+'" data-d="'+ds+'" aria-label="'+d+' de '+MONTHS[calM.m]+'"><span class="dn">'+d+'</span><span class="dots">'+
-       dots.slice(0,3).map(function(c){return '<i class="'+c+'"></i>'}).join('')+'</span></button>';
+    var pl=dayPills(ds,pm,lg,td);
+    h+='<button class="day'+(ds===td?' today':'')+(ds===calSel?' sel':'')+'" data-d="'+ds+'" aria-label="'+d+' de '+MONTHS[calM.m]+'"><span class="dn">'+d+'</span><span class="pills">'+
+       pl.slice(0,2).map(function(q){return '<i class="pill k-'+q.k+(q.on?' on':'')+(q.race?' race':'')+'"></i>'}).join('')+'</span></button>';
   }
   h+='</div>';
   $('cal').innerHTML=h;
@@ -1170,9 +1197,14 @@ function renderPlan(){
   var sd=parseD(calSel);
   var dh='<h2>'+esc(cap(sd.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})))+'</h2>';
   var sp=pm[calSel]||[],sl=lg[calSel]||[];
+  if(!sp.length&&!sl.some(function(x){return x.kind==='run'})&&calSel>=PLAN_A&&calSel<=PLAN_B){
+    dh+='<div class="plan-item"><span></span><div><span class="ptag k-rest'+(calSel<=td?' on':'')+'">Descanso</span><span class="txt">Día libre</span><span class="dsc">Descansa. Si quieres, un paseo suave.</span></div><span></span></div>';
+  }
   sp.forEach(function(p){
-    var done=!!data.done[p.id];
-    dh+='<div class="plan-item'+(done?' done':'')+(p.it.race?' race':'')+'"><input type="checkbox" id="'+p.id+'" '+(done?'checked':'')+' aria-label="Hecha"><div><span class="txt">'+esc(p.it.x)+'</span></div>'+
+    var k=p.it.k||'run';
+    var done=k==='run'?(!!data.done[p.id]||sl.some(function(x){return x.kind==='run'})):(k==='str'?!!data.done[p.id]:calSel<=td);
+    var box=k==='rest'?'<span></span>':'<input type="checkbox" id="'+p.id+'" '+(data.done[p.id]?'checked':'')+' aria-label="Hecha">';
+    dh+='<div class="plan-item'+((k!=='rest'&&data.done[p.id])?' done':'')+(p.it.race?' race':'')+'">'+box+'<div><span class="ptag k-'+k+(done?' on':'')+'">'+KN[k]+'</span><span class="txt">'+esc(p.it.x)+'</span>'+(p.it.d?'<span class="dsc">'+esc(p.it.d)+'</span>':'')+'</div>'+
         (p.it.c?'<button class="btn small" data-load="'+p.id+'">Cargar</button>':'<span></span>')+'</div>';
   });
   sl.forEach(function(s){
