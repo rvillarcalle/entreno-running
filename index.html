@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -44,12 +44,12 @@
   --chart-line:#f4f6fb; --dot-plan:#8794ff; --lime-text:#b7f032;
   color-scheme:dark;
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-text-size-adjust:100%}
 [hidden]{display:none!important}
-html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--page);color:var(--text);font-family:var(--ui);-webkit-font-smoothing:antialiased;font-size:15px;line-height:1.45}
+html,body{margin:0;height:100%;overflow:hidden;position:fixed;inset:0;width:100%;overscroll-behavior:none;background:var(--page);color:var(--text);font-family:var(--ui);-webkit-font-smoothing:antialiased;font-size:15px;line-height:1.45}
 body{display:flex;justify-content:center}
 button{font-family:inherit;color:inherit}
-.app{position:relative;width:100%;max-width:480px;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);
+.app{position:fixed;top:0;bottom:0;left:0;right:0;margin:0 auto;width:100%;max-width:480px;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);
   padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
 .app>.top,.app>.meta{flex:none;padding-left:18px;padding-right:18px}
 .scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 18px 24px}
@@ -77,6 +77,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .btn:active{background:var(--fill-hi)}
 .btn.primary{border:0;color:var(--ink);background:linear-gradient(135deg,var(--brand),var(--brand2))}
 .btn.small{padding:7px 11px;font-size:13px;border-radius:10px}
+.btn.danger{color:var(--bad);background:transparent;border-color:var(--warn-line)}
+.btn.danger[data-armed="1"]{background:var(--warn-bg)}
 .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .form .full{grid-column:1/-1}
@@ -115,12 +117,12 @@ details>summary{cursor:pointer;font-family:var(--num);font-weight:700;font-size:
 .sstat{font-size:13px;font-weight:500;color:var(--muted);margin-top:4px;letter-spacing:.02em}
 @keyframes blink{50%{opacity:.25}}
 @keyframes pulse{0%{transform:scale(1)}18%{transform:scale(1.07)}100%{transform:scale(1)}}
-.info{margin-top:6px;min-height:50px}
+.info{margin-top:14px;min-height:44px}
 .rounds{display:flex;gap:6px;height:8px}
 .rounds i{flex:1;border-radius:99px;background:var(--track);transition:background .3s}
-.rounds i.done{background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.rounds i.on{background:linear-gradient(90deg,var(--accent),var(--accent2))}
 .rounds i.cur{background:color-mix(in srgb,var(--accent) 55%,transparent);animation:blink 1.4s infinite}
-.next{margin-top:12px;text-align:center;font-size:13px;color:var(--muted);font-weight:500}
+.next{margin-top:14px;text-align:center;font-size:13px;color:var(--muted);font-weight:500}
 .next b{color:var(--text);font-weight:600}
 .controls{display:flex;align-items:center;justify-content:center;gap:26px}
 .play{width:96px;height:96px;border-radius:50%;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;
@@ -223,9 +225,9 @@ svg text{fill:var(--muted);font-size:10px;font-family:var(--ui)}
 .wi.sel{color:var(--text);font-weight:700;font-size:46px}
 .band{position:absolute;left:0;right:0;top:92px;height:46px;border-radius:14px;background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 40%,transparent);pointer-events:none}
 .colon{align-self:center;font-family:var(--num);font-weight:700;font-size:44px;color:var(--text);margin-top:-4px;z-index:2}
-.done{width:100%;height:56px;border:0;border-radius:18px;font-size:16px;font-weight:700;letter-spacing:.04em;color:var(--on-c,#06140d);cursor:pointer;
+button.done{width:100%;height:56px;border:0;border-radius:18px;font-size:16px;font-weight:700;letter-spacing:.04em;color:var(--on-c,#06140d);cursor:pointer;
   background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 70%,#fff));box-shadow:0 10px 26px color-mix(in srgb,var(--c) 35%,transparent)}
-.done.neutral{color:var(--text);background:var(--fill);box-shadow:none}
+button.done.neutral{color:var(--text);background:var(--fill);box-shadow:none}
 .opt{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 0;border-bottom:1px solid var(--line)}
 .opt b{display:block;font-size:16px;font-weight:600}
 .opt small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px;line-height:1.4}
@@ -237,8 +239,7 @@ svg text{fill:var(--muted);font-size:10px;font-family:var(--ui)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-height:700px){.stage{--s:min(250px,70vw)}}
 </style>
-</head>
-<body>
+
 <div class="app">
   <header class="top">
     <div class="brand"><i></i>Entreno Running</div>
@@ -314,6 +315,7 @@ svg text{fill:var(--muted);font-size:10px;font-family:var(--ui)}
       <h2>Parciales</h2>
       <ul class="laps" id="laps"></ul>
       <button class="btn primary" id="b-save">Guardar como sesión</button>
+      <button class="btn danger" id="b-discard">Descartar sesión</button>
     </div>
   </section>
 
@@ -329,11 +331,11 @@ svg text{fill:var(--muted);font-size:10px;font-family:var(--ui)}
       <summary>Añadir sesión</summary>
       <div class="form" style="margin-top:12px">
         <label>Fecha<input id="f-date" type="date"></label>
-        <label>Hora del feedback<input id="f-time" type="time"></label>
         <label>Tipo<select id="f-kind"><option value="run">Correr</option><option value="walk">Andar</option></select></label>
         <label>Minutos<input id="f-min" type="number" inputmode="numeric" min="0" value="20"></label>
         <label>Segundos<input id="f-sec" type="number" inputmode="numeric" min="0" max="59" value="0"></label>
         <label>Distancia km<input id="f-km" type="number" inputmode="decimal" min="0" step="0.01" placeholder="3,00"></label>
+        <label>Hora<input id="f-time" type="time"></label>
         <div class="qz" id="qz">
           <h3>¿Cómo ha ido?</h3>
           <div class="q">Esfuerzo (1 muy suave · 10 máximo)</div>
@@ -498,7 +500,7 @@ function buildRoundsBar(cur){
   if(n>24){roundsBar.style.display='none';return}
   roundsBar.style.display='flex';
   if(roundsBar.children.length!==n){roundsBar.innerHTML='';for(var i=0;i<n;i++)roundsBar.appendChild(document.createElement('i'))}
-  for(var j=0;j<n;j++)roundsBar.children[j].className=(j+1<cur)?'done':((j+1===cur)?'cur':'');
+  for(var j=0;j<n;j++)roundsBar.children[j].className=(j+1<cur)?'on':((j+1===cur)?'cur':'');
 }
 function setLive(){tm.classList.toggle('live',live());tm.classList.toggle('running',T.running);renderAuth()}
 function renderIdle(){
@@ -520,6 +522,7 @@ function logPhase(i){var p=T.plan[i];if(!p)return;T.laps.push({t:'auto',label:NA
 function renderLaps(){
   $('lapcard').hidden=T.laps.length===0&&!T.ended;
   $('b-save').hidden=!T.ended&&!live();
+  $('b-discard').hidden=!T.ended&&!live();
   var h='';
   for(var i=T.laps.length-1;i>=0;i--){
     var l=T.laps[i];
@@ -722,7 +725,7 @@ function render(){
   if(loc.idx!==T.lastIdx){
     T.lastIdx=loc.idx;
     var nx=T.plan[loc.idx+1];
-    nextEl.innerHTML=nx?'Siguiente: <b>'+NAME[nx.type]+' '+fmt(nx.dur)+'</b>':'<b>Última fase</b> · ¡a por todas!';
+    nextEl.innerHTML=nx?'Siguiente: <b>'+NAME[nx.type]+' '+fmt(nx.dur)+'</b>':'<b>Última fase</b>';
     updateMediaSession(ph);
     if(navigator.vibrate){try{navigator.vibrate(ph.type==='run'?[220]:[110,70,110])}catch(e){}}
   }
@@ -831,6 +834,16 @@ $('b-save').addEventListener('click',function(){
   var e=Math.max(0,Math.round(planSec()));
   openForm({min:Math.floor(e/60),sec:e%60,note:cfgNote()});
 });
+var discardT=null;
+function resetDiscard(){clearTimeout(discardT);var b=$('b-discard');b.dataset.armed='';b.textContent='Descartar sesión'}
+$('b-discard').addEventListener('click',function(){
+  var b=this;
+  if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Confirmar descarte';clearTimeout(discardT);discardT=setTimeout(resetDiscard,3000);return}
+  resetDiscard();
+  killAudio();releaseWake();setMediaState('none');
+  resetState();renderLaps();renderIdle();
+  toast('Sesión descartada');
+});
 loadRaw();window.__T=T;
 
 /* ---------- ruedas de ajuste ---------- */
@@ -928,6 +941,8 @@ $('menuBtn').addEventListener('click',function(){
 
 /* ---------- sesiones ---------- */
 function today(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function nowTime(){var d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())}
+function tOf(s){return (s&&s.survey&&s.survey.time)||''}
 function parseD(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
 function fmtDate(s){return parseD(s).toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'})}
 var SV_OPT={
@@ -975,15 +990,15 @@ function svText(v){
   if(v.zones&&v.zones.length)a.push('molestias: '+v.zones.join(', ').toLowerCase());
   return a.join(' · ');
 }
-function nowHM(){var d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())}
 function openForm(p){
   p=p||{};
   $('addbox').open=true;
-  $('f-date').value=p.date||today();$('f-time').value=nowHM();
+  $('f-date').value=p.date||today();
   $('f-kind').value=p.kind||'run';
   $('f-min').value=p.min!=null?p.min:20;
   $('f-sec').value=p.sec!=null?p.sec:0;
   $('f-km').value='';SV={};renderQz();
+  $('f-time').value=p.time!=null?p.time:((!p.date||p.date===today())?nowTime():'');
   $('f-note').value=p.note||'';
   show('log');
   setTimeout(function(){$('addbox').scrollIntoView({block:'start'});$('f-km').focus()},50);
@@ -993,13 +1008,13 @@ $('f-add').addEventListener('click',function(){
   var km=parseFloat(String($('f-km').value).replace(',','.'));
   var min=parseInt($('f-min').value,10)||0,sec=parseInt($('f-sec').value,10)||0;
   if(!isFinite(km)||km<=0||(min*60+sec)<=0){$('f-km').focus();return}
-  data.sessions.push({id:'u'+Date.now(),date:$('f-date').value||today(),kind:$('f-kind').value,min:min,sec:sec,km:km,pain:SV.pain!==undefined?String(SV.pain):'',note:$('f-note').value,survey:svOut(),hora:$('f-time').value||''});
+  data.sessions.push({id:'u'+Date.now(),date:$('f-date').value||today(),kind:$('f-kind').value,min:min,sec:sec,km:km,pain:SV.pain!==undefined?String(SV.pain):'',note:$('f-note').value,survey:(function(){var o=svOut()||{},t=$('f-time').value;if(t)o.time=t;return Object.keys(o).length?o:null})()});
   save();$('addbox').open=false;renderLog();
 });
 function secs(s){return s.min*60+s.sec}
 function weekKey(ds){var d=parseD(ds);var wd=(d.getDay()+6)%7;d.setDate(d.getDate()-wd);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 function renderLog(){
-  var all=data.sessions.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:(a.id<b.id?-1:1)});
+  var all=data.sessions.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:(tOf(a)!==tOf(b)?(tOf(a)<tOf(b)?-1:1):(a.id<b.id?-1:1))});
   var prev=null,rows=[];
   all.forEach(function(s){
     var p=secs(s)/s.km,delta=null;
@@ -1010,16 +1025,22 @@ function renderLog(){
   for(var i=rows.length-1;i>=0;i--){
     var r=rows[i],s=r.s,dl='';
     if(r.delta!=null){var d=Math.round(r.delta);dl='<div class="delta '+(d<=0?'good':'bad')+'">'+(d<=0?'▼ ':'▲ ')+Math.abs(d)+' s/km</div>'}
-    h+='<div class="row"><div><span class="d">'+esc(fmtDate(s.date))+'</span><span class="tag">'+(s.hora?esc(s.hora):'sin hora')+'</span><span class="tag">'+(s.kind==='run'?'correr':'andar')+'</span><br>'+
+    h+='<div class="row"><div><span class="d">'+esc(fmtDate(s.date))+(tOf(s)?' · '+esc(tOf(s)):'')+'</span><span class="tag">'+(s.kind==='run'?'correr':'andar')+'</span><br>'+
        Number(s.km).toFixed(2).replace('.',',')+' km · '+fmt(secs(s))+(s.pain!==''&&s.pain!=null?' · dolor '+esc(s.pain)+'/10':'')+'</div>'+
        '<div><div class="pace">'+pace(r.p)+'<span class="small-note"> /km</span></div>'+dl+'</div>'+
-       '<div class="n svline">Hora del feedback <input type="time" class="tinp" data-time="'+esc(s.id)+'" value="'+esc(s.hora||'')+'"></div>'+(s.survey?'<div class="n svline">'+esc(svText(s.survey))+'</div>':'')+(s.note?'<div class="n">'+esc(s.note)+'</div>':'')+
+       '<div class="n svline">Hora del feedback <input type="time" class="tinp" data-time="'+esc(s.id)+'" value="'+esc(tOf(s))+'"></div>'+(s.survey?'<div class="n svline">'+esc(svText(s.survey))+'</div>':'')+(s.note?'<div class="n">'+esc(s.note)+'</div>':'')+
        '<div class="n"><button class="btn small" data-del="'+esc(s.id)+'">Borrar</button></div></div>';
   }
   $('list').innerHTML=h||'<p class="small-note">Aún no hay sesiones.</p>';
   $('list').querySelectorAll('[data-time]').forEach(function(i){
     i.addEventListener('change',function(){
-      var id=i.dataset.time;data.sessions.forEach(function(x){if(String(x.id)===id)x.hora=i.value});
+      var id=i.dataset.time;
+      data.sessions.forEach(function(x){
+        if(String(x.id)!==id)return;
+        var sv=Object.assign({},x.survey||{});
+        if(i.value)sv.time=i.value;else delete sv.time;
+        x.survey=Object.keys(sv).length?sv:null;
+      });
       save();renderLog();
     });
   });
@@ -1156,7 +1177,7 @@ function renderPlan(){
   });
   sl.forEach(function(s){
     var pc=secs(s)/s.km;
-    dh+='<div class="sess"><div><span class="d" style="font-weight:600">'+Number(s.km).toFixed(2).replace('.',',')+' km · '+fmt(secs(s))+'</span><span class="tag">'+(s.kind==='run'?'hecho':'andar')+'</span></div>'+
+    dh+='<div class="sess"><div><span class="d" style="font-weight:600">'+(tOf(s)?esc(tOf(s))+' · ':'')+Number(s.km).toFixed(2).replace('.',',')+' km · '+fmt(secs(s))+'</span><span class="tag">'+(s.kind==='run'?'hecho':'andar')+'</span></div>'+
         '<div class="pace">'+pace(pc)+'<span class="small-note"> /km</span></div>'+(s.note?'<div class="small-note" style="grid-column:1/-1">'+esc(s.note)+'</div>':'')+'</div>';
   });
   if(!sp.length&&!sl.length)dh+='<p class="small-note">Sin nada previsto este día.</p>';
@@ -1192,7 +1213,7 @@ function schedulePush(){if(!sb||!user||pulling)return;clearTimeout(pushT);pushT=
 async function pushAll(){
   if(!sb||!user)return;
   try{
-    var rows=data.sessions.map(function(s){return{id:String(s.id),user_id:user.id,date:s.date,kind:s.kind,min:s.min|0,sec:s.sec|0,km:Number(s.km),pain:String(s.pain==null?'':s.pain),note:s.note||'',survey:s.survey||null,hora:s.hora||null}});
+    var rows=data.sessions.map(function(s){return{id:String(s.id),user_id:user.id,date:s.date,kind:s.kind,min:s.min|0,sec:s.sec|0,km:Number(s.km),pain:String(s.pain==null?'':s.pain),note:s.note||'',survey:s.survey||null}});
     if(rows.length){var r=await sb.from('sessions').upsert(rows,{onConflict:'user_id,id'});if(r.error)throw r.error}
     var ex=await sb.from('sessions').select('id');if(ex.error)throw ex.error;
     var keep={};data.sessions.forEach(function(s){keep[String(s.id)]=1});
@@ -1212,7 +1233,7 @@ async function pullAll(){
     if(!st.data){pulling=false;await pushAll();return}
     var ss=await sb.from('sessions').select('*').order('date');
     if(ss.error)throw ss.error;
-    data.sessions=ss.data.map(function(r){return{id:r.id,date:r.date,kind:r.kind,min:r.min,sec:r.sec,km:Number(r.km),pain:r.pain,note:r.note,survey:r.survey||null,hora:r.hora||''}});
+    data.sessions=ss.data.map(function(r){return{id:r.id,date:r.date,kind:r.kind,min:r.min,sec:r.sec,km:Number(r.km),pain:r.pain,note:r.note,survey:r.survey||null}});
     data.done=st.data.done||{};
     if(st.data.cfg&&st.data.cfg.w)data.cfg=Object.assign({},DEF,st.data.cfg,{wu:0,cd:0});
     try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
@@ -1264,6 +1285,12 @@ $('b-out').addEventListener('click',async function(){
   if(user){try{await sb.auth.signOut()}catch(e){}user=null;renderAuth()}
   else{authSkipped=false;try{localStorage.removeItem('entreno-skip')}catch(e){}renderAuth();show('timer');$('scroll').scrollTop=0}
 });
+
+/* ---------- sin zoom ---------- */
+['gesturestart','gesturechange','gestureend'].forEach(function(ev){document.addEventListener(ev,function(e){e.preventDefault()},{passive:false})});
+document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+var lastTap=0;
+document.addEventListener('touchend',function(e){var n=Date.now();if(n-lastTap<350)e.preventDefault();lastTap=n},{passive:false});
 
 /* ---------- arranque ---------- */
 applyTheme();
