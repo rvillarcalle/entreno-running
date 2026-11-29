@@ -24,10 +24,10 @@
   --fill:rgba(0,0,0,.045); --fill-hi:rgba(0,0,0,.10); --track:rgba(0,0,0,.08); --grid:rgba(0,0,0,.08);
   --nav-bg:rgba(255,255,255,.92); --modal-bg:#ffffff; --wi:rgba(0,0,0,.22); --wi-near:rgba(0,0,0,.5);
   --toast-bg:#14171f; --toast-fg:#ffffff; --sw-off:#d4d8e0; --glow:.13;
-  --c-run:#5f8a00; --c-walk:#3b4656; --c-warm:#0d9488; --c-round:#d97706; --c-race:#d97706; --on-walk:#ffffff; --on-warm:#ffffff; --on-idle:#ffffff;
-  --a-run:#c3f23d; --a-run2:#8fd400; --a-walk:#6b778c; --a-walk2:#343c4a; --a-warm:#2dd4bf; --a-warm2:#0d9488; --a-idle:#5b6579; --a-idle2:#20252d;
+  --c-run:#2563eb; --c-walk:#0d9488; --c-warm:#d97706; --c-round:#7c3aed; --c-race:#d97706; --on-run:#ffffff; --on-walk:#ffffff; --on-warm:#2a1800; --on-round:#ffffff; --on-idle:#ffffff;
+  --a-run:#3b82f6; --a-run2:#1d4ed8; --a-walk:#14b8a6; --a-walk2:#0f766e; --a-warm:#fbbf24; --a-warm2:#d97706; --a-idle:#5b6579; --a-idle2:#20252d;
   --brand:#b7f032; --brand2:#8fd400; --lime:#b7f032; --ink:#20252d; --lime-text:#5f8a00; --good:#5f8a00; --bad:#b45309; --warn-bg:rgba(245,158,11,.14); --warn-line:rgba(217,119,6,.35);
-  --chart-line:#5361e8; --dot-plan:#5361e8;
+  --chart-line:#20252d; --dot-plan:#5361e8;
   --num:"Barlow Condensed","Oswald","Arial Narrow",system-ui,sans-serif;
   --ui:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
   color-scheme:light;
@@ -38,10 +38,10 @@
   --fill:rgba(255,255,255,.05); --fill-hi:rgba(255,255,255,.12); --track:rgba(255,255,255,.08); --grid:rgba(255,255,255,.08);
   --nav-bg:rgba(14,18,27,.94); --modal-bg:#10141e; --wi:rgba(255,255,255,.22); --wi-near:rgba(255,255,255,.5);
   --toast-bg:#e9ecf5; --toast-fg:#10141e; --sw-off:#2a3040; --glow:.20;
-  --c-run:#b7f032; --c-walk:#b7c1d0; --c-warm:#2dd4bf; --c-round:#ffc145; --c-race:#ffc145; --on-walk:#10141e; --on-warm:#06241f; --on-idle:#20252d;
-  --a-run:#c9f542; --a-run2:#9bdc17; --a-walk:#cfd7e3; --a-walk2:#95a1b3; --a-warm:#5eead4; --a-warm2:#14b8a6; --a-idle:#f4f6fb; --a-idle2:#b9c3d1;
+  --c-run:#60a5fa; --c-walk:#2dd4bf; --c-warm:#fbbf24; --c-round:#a78bfa; --c-race:#ffc145; --on-run:#071a33; --on-walk:#06241f; --on-warm:#2a1800; --on-round:#1b1033; --on-idle:#20252d;
+  --a-run:#7db6ff; --a-run2:#3b82f6; --a-walk:#5eead4; --a-walk2:#14b8a6; --a-warm:#fcd34d; --a-warm2:#f59e0b; --a-idle:#f4f6fb; --a-idle2:#b9c3d1;
   --good:#b7f032; --bad:#ffc145; --warn-bg:rgba(255,193,69,.12); --warn-line:rgba(255,193,69,.3);
-  --chart-line:#8794ff; --dot-plan:#8794ff; --lime-text:#b7f032;
+  --chart-line:#f4f6fb; --dot-plan:#8794ff; --lime-text:#b7f032;
   color-scheme:dark;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -78,12 +78,20 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .form .full{grid-column:1/-1}
+.qz{grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px;margin-top:2px}
+.qz h3{margin:0 0 4px;font-size:15px}
+.qz .q{margin-top:12px;font-size:13px;font-weight:600;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips button{border:1px solid var(--line);background:var(--fill);color:var(--text);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;min-height:36px}
+.chips button.on{background:var(--brand);border-color:var(--brand2);color:var(--ink);font-weight:700}
+.chips.num button{min-width:38px;padding:7px 0;text-align:center}
+.svline{color:var(--muted);font-size:12.5px}
 details>summary{cursor:pointer;font-family:var(--num);font-weight:700;font-size:17px;letter-spacing:.06em;text-transform:uppercase}
 
 /* cronómetro */
 .timer{position:relative;--accent:var(--a-idle);--accent2:var(--a-idle2);--accent-text:var(--a-idle2);--on-accent:var(--on-idle)}
 :root[data-theme="dark"] .timer{--accent-text:var(--accent)}
-.timer[data-phase="run"]{--accent:var(--a-run);--accent2:var(--a-run2);--accent-text:var(--lime-text);--on-accent:var(--ink)}
+.timer[data-phase="run"]{--accent:var(--a-run);--accent2:var(--a-run2);--accent-text:var(--c-run);--on-accent:var(--on-run)}
 .timer[data-phase="walk"]{--accent:var(--a-walk);--accent2:var(--a-walk2);--on-accent:var(--on-walk)}
 .timer[data-phase="warm"]{--accent:var(--a-warm);--accent2:var(--a-warm2);--on-accent:var(--on-warm)}
 .timer>*:not(.glow){position:relative;z-index:1}
@@ -155,7 +163,7 @@ details>summary{cursor:pointer;font-family:var(--num);font-weight:700;font-size:
 .week{display:grid;grid-template-columns:1fr auto auto;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
 .plan-item{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
 .plan-item:first-of-type{border-top:0}
-.plan-item input[type=checkbox]{width:22px;height:22px;padding:0;accent-color:var(--c-run)}
+.plan-item input[type=checkbox]{width:22px;height:22px;padding:0;accent-color:var(--good)}
 .plan-item .day{font-weight:600;font-size:12px;color:var(--muted);letter-spacing:.04em}
 .plan-item.done .txt{text-decoration:line-through;color:var(--dim)}
 .plan-item.race .txt{font-weight:700;color:var(--c-race)}
@@ -321,7 +329,19 @@ svg text{fill:var(--muted);font-size:10px;font-family:var(--ui)}
         <label>Minutos<input id="f-min" type="number" inputmode="numeric" min="0" value="20"></label>
         <label>Segundos<input id="f-sec" type="number" inputmode="numeric" min="0" max="59" value="0"></label>
         <label>Distancia km<input id="f-km" type="number" inputmode="decimal" min="0" step="0.01" placeholder="3,00"></label>
-        <label>Dolor (0 a 10)<input id="f-pain" type="number" inputmode="numeric" min="0" max="10" placeholder="0"></label>
+        <div class="qz" id="qz">
+          <h3>¿Cómo ha ido?</h3>
+          <div class="q">Esfuerzo (1 muy suave · 10 máximo)</div>
+          <div class="chips num" data-g="rpe" data-one="1"></div>
+          <div class="q">Sensaciones</div>
+          <div class="chips" data-g="feel" data-one="1"></div>
+          <div class="q">Test del habla</div>
+          <div class="chips" data-g="talk" data-one="1"></div>
+          <div class="q">Dolor (0 ninguno · 10 insoportable)</div>
+          <div class="chips num" data-g="pain" data-one="1"></div>
+          <div class="q">¿Dónde has notado molestias?</div>
+          <div class="chips" data-g="zones"></div>
+        </div>
         <label class="full">Nota<input id="f-note" type="text" placeholder="Bloques, terreno, cansancio"></label>
         <button class="btn primary full" id="f-add">Guardar sesión</button>
       </div>
@@ -834,9 +854,9 @@ function makeWheel(count,padZero,start,onSettle){
 var META={
   wu:{t:'Calentamiento',time:true,min:0,color:'var(--c-warm)',on:'var(--on-warm)'},
   cd:{t:'Enfriamiento',time:true,min:0,color:'var(--c-warm)',on:'var(--on-warm)'},
-  w :{t:'Correr',time:true,min:5,color:'var(--a-run2)',on:'#20252d'},
+  w :{t:'Correr',time:true,min:5,color:'var(--c-run)',on:'var(--on-run)'},
   r :{t:'Andar entre rondas',time:true,min:0,color:'var(--c-walk)',on:'var(--on-walk)'},
-  n :{t:'Rondas de correr',time:false,min:1,max:99,unit:'rondas',color:'var(--c-round)',on:'#20252d'}
+  n :{t:'Rondas de correr',time:false,min:1,max:99,unit:'rondas',color:'var(--c-round)',on:'var(--on-round)'}
 };
 document.querySelectorAll('.card[data-k]').forEach(function(b){b.addEventListener('click',function(){editKey(b.getAttribute('data-k'))})});
 function setCfg(c){Object.assign(data.cfg,c);save();renderCfg()}
@@ -905,6 +925,51 @@ $('menuBtn').addEventListener('click',function(){
 function today(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 function parseD(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
 function fmtDate(s){return parseD(s).toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'})}
+var SV_OPT={
+  rpe:[1,2,3,4,5,6,7,8,9,10],
+  feel:['Muy bien','Bien','Normal','Pesado','Mal'],
+  talk:['Hablaba bien','Frases cortas','Solo palabras'],
+  pain:[0,1,2,3,4,5,6,7,8,9,10],
+  zones:['Coxis','Gemelo','Espinilla','Rodilla','Cadera','Pie','Flato','Ninguna']
+};
+var SV={};
+function renderQz(){
+  document.querySelectorAll('#qz .chips').forEach(function(box){
+    var g=box.dataset.g,h='';
+    SV_OPT[g].forEach(function(o){
+      var on=box.dataset.one?SV[g]===o:(SV[g]||[]).indexOf(o)>=0;
+      h+='<button type="button" data-v="'+o+'" class="'+(on?'on':'')+'">'+o+'</button>';
+    });
+    box.innerHTML=h;
+    box.querySelectorAll('button').forEach(function(b){
+      b.addEventListener('click',function(){
+        var raw=b.dataset.v,v=(g==='rpe'||g==='pain')?Number(raw):raw;
+        if(box.dataset.one){SV[g]=(SV[g]===v)?undefined:v}
+        else{
+          var a=SV[g]||[],k=a.indexOf(v);
+          if(k>=0)a.splice(k,1);else{if(v==='Ninguna')a=[];else a=a.filter(function(x){return x!=='Ninguna'});a.push(v)}
+          SV[g]=a;
+        }
+        renderQz();
+      });
+    });
+  });
+}
+function svOut(){
+  var o={};
+  ['rpe','feel','talk','pain'].forEach(function(k){if(SV[k]!==undefined)o[k]=SV[k]});
+  if(SV.zones&&SV.zones.length)o.zones=SV.zones.slice();
+  return Object.keys(o).length?o:null;
+}
+function svText(v){
+  if(!v)return '';
+  var a=[];
+  if(v.rpe!=null)a.push('esfuerzo '+v.rpe+'/10');
+  if(v.feel)a.push(v.feel.toLowerCase());
+  if(v.talk)a.push(v.talk.toLowerCase());
+  if(v.zones&&v.zones.length)a.push('molestias: '+v.zones.join(', ').toLowerCase());
+  return a.join(' · ');
+}
 function openForm(p){
   p=p||{};
   $('addbox').open=true;
@@ -912,17 +977,17 @@ function openForm(p){
   $('f-kind').value=p.kind||'run';
   $('f-min').value=p.min!=null?p.min:20;
   $('f-sec').value=p.sec!=null?p.sec:0;
-  $('f-km').value='';$('f-pain').value='';
+  $('f-km').value='';SV={};renderQz();
   $('f-note').value=p.note||'';
   show('log');
   setTimeout(function(){$('addbox').scrollIntoView({block:'start'});$('f-km').focus()},50);
 }
-$('f-date').value=today();
+$('f-date').value=today();renderQz();
 $('f-add').addEventListener('click',function(){
   var km=parseFloat(String($('f-km').value).replace(',','.'));
   var min=parseInt($('f-min').value,10)||0,sec=parseInt($('f-sec').value,10)||0;
   if(!isFinite(km)||km<=0||(min*60+sec)<=0){$('f-km').focus();return}
-  data.sessions.push({id:'u'+Date.now(),date:$('f-date').value||today(),kind:$('f-kind').value,min:min,sec:sec,km:km,pain:$('f-pain').value,note:$('f-note').value});
+  data.sessions.push({id:'u'+Date.now(),date:$('f-date').value||today(),kind:$('f-kind').value,min:min,sec:sec,km:km,pain:SV.pain!==undefined?String(SV.pain):'',note:$('f-note').value,survey:svOut()});
   save();$('addbox').open=false;renderLog();
 });
 function secs(s){return s.min*60+s.sec}
@@ -942,7 +1007,7 @@ function renderLog(){
     h+='<div class="row"><div><span class="d">'+esc(fmtDate(s.date))+'</span><span class="tag">'+(s.kind==='run'?'correr':'andar')+'</span><br>'+
        Number(s.km).toFixed(2).replace('.',',')+' km · '+fmt(secs(s))+(s.pain!==''&&s.pain!=null?' · dolor '+esc(s.pain)+'/10':'')+'</div>'+
        '<div><div class="pace">'+pace(r.p)+'<span class="small-note"> /km</span></div>'+dl+'</div>'+
-       (s.note?'<div class="n">'+esc(s.note)+'</div>':'')+
+       (s.survey?'<div class="n svline">'+esc(svText(s.survey))+'</div>':'')+(s.note?'<div class="n">'+esc(s.note)+'</div>':'')+
        '<div class="n"><button class="btn small" data-del="'+esc(s.id)+'">Borrar</button></div></div>';
   }
   $('list').innerHTML=h||'<p class="small-note">Aún no hay sesiones.</p>';
@@ -968,7 +1033,7 @@ function drawChart(runs){
   var step=(hi-lo)>150?60:30;
   for(var v=lo;v<=hi;v+=step){s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" style="stroke:var(--grid)"/><text x="'+(L-4)+'" y="'+(y(v)+3)+'" text-anchor="end">'+pace(v)+'</text>'}
   s+='<polyline points="'+runs.map(function(r,i){return x(i)+','+y(r.p)}).join(' ')+'" fill="none" style="stroke:var(--chart-line)" stroke-width="2.5" stroke-linejoin="round"/>';
-  runs.forEach(function(r,i){s+='<circle cx="'+x(i)+'" cy="'+y(r.p)+'" r="'+(i===runs.length-1?5:3)+'" style="fill:var(--good)"/>'});
+  runs.forEach(function(r,i){s+='<circle cx="'+x(i)+'" cy="'+y(r.p)+'" r="'+(i===runs.length-1?5:3)+'" style="fill:var(--brand);stroke:var(--chart-line);stroke-width:1.6"/>'});
   s+='<text x="'+L+'" y="'+(Hh-6)+'">'+esc(fmtDate(runs[0].s.date))+'</text><text x="'+(W-R)+'" y="'+(Hh-6)+'" text-anchor="end">'+esc(fmtDate(runs[runs.length-1].s.date))+'</text></svg>';
   var last=runs[runs.length-1];
   $('chart').innerHTML=s+'<p class="small-note">Último: '+pace(last.p)+' /km. Más bajo es más rápido. Mezcla trote y andar: vale para la tendencia.</p>';
@@ -1115,7 +1180,7 @@ function schedulePush(){if(!sb||!user||pulling)return;clearTimeout(pushT);pushT=
 async function pushAll(){
   if(!sb||!user)return;
   try{
-    var rows=data.sessions.map(function(s){return{id:String(s.id),user_id:user.id,date:s.date,kind:s.kind,min:s.min|0,sec:s.sec|0,km:Number(s.km),pain:String(s.pain==null?'':s.pain),note:s.note||''}});
+    var rows=data.sessions.map(function(s){return{id:String(s.id),user_id:user.id,date:s.date,kind:s.kind,min:s.min|0,sec:s.sec|0,km:Number(s.km),pain:String(s.pain==null?'':s.pain),note:s.note||'',survey:s.survey||null}});
     if(rows.length){var r=await sb.from('sessions').upsert(rows,{onConflict:'user_id,id'});if(r.error)throw r.error}
     var ex=await sb.from('sessions').select('id');if(ex.error)throw ex.error;
     var keep={};data.sessions.forEach(function(s){keep[String(s.id)]=1});
@@ -1135,7 +1200,7 @@ async function pullAll(){
     if(!st.data){pulling=false;await pushAll();return}
     var ss=await sb.from('sessions').select('*').order('date');
     if(ss.error)throw ss.error;
-    data.sessions=ss.data.map(function(r){return{id:r.id,date:r.date,kind:r.kind,min:r.min,sec:r.sec,km:Number(r.km),pain:r.pain,note:r.note}});
+    data.sessions=ss.data.map(function(r){return{id:r.id,date:r.date,kind:r.kind,min:r.min,sec:r.sec,km:Number(r.km),pain:r.pain,note:r.note,survey:r.survey||null}});
     data.done=st.data.done||{};
     if(st.data.cfg&&st.data.cfg.w)data.cfg=Object.assign({},DEF,st.data.cfg,{wu:0,cd:0});
     try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
