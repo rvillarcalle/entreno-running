@@ -338,6 +338,7 @@ button.done.neutral{color:var(--text);background:var(--fill);box-shadow:none}
     </div>
     <details class="box" id="addbox">
       <summary>Añadir sesión</summary>
+      <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn small" type="button" id="b-import">Importar de Garmin</button><span class="small-note">Archivo .fit, .gpx o .tcx de Garmin Connect</span><input type="file" id="f-import" accept=".fit,.gpx,.tcx,application/octet-stream,application/gpx+xml,application/xml,text/xml" hidden></div>
       <div class="form" style="margin-top:12px">
         <label>Fecha<input id="f-date" type="date"></label>
         <label>Tipo<select id="f-kind"><option value="run">Correr</option><option value="walk">Andar</option></select></label>
@@ -1006,7 +1007,7 @@ function openForm(p){
   $('f-kind').value=p.kind||'run';
   $('f-min').value=p.min!=null?p.min:20;
   $('f-sec').value=p.sec!=null?p.sec:0;
-  $('f-km').value='';SV={};renderQz();
+  $('f-km').value=p.km!=null?p.km:'';SV={};renderQz();
   $('f-time').value=p.time!=null?p.time:((!p.date||p.date===today())?nowTime():'');
   $('f-note').value=p.note||'';
   show('log');
@@ -1021,6 +1022,101 @@ $('f-add').addEventListener('click',function(){
   save();$('addbox').open=false;renderLog();
 });
 function secs(s){return s.min*60+s.sec}
+/* ---------- importar archivo de Garmin (.fit .gpx .tcx) ---------- */
+function parseFit(buf){
+  var dv=new DataView(buf),hs=dv.getUint8(0),end=hs+dv.getUint32(4,true),pos=hs,defs={},sess=null,rec0=null,recN=null;
+  function rv(p,size,bt,le){
+    var t=bt&31,v=null;
+    if(t===1&&size===1)v=dv.getInt8(p);
+    else if((t===0||t===2||t===10||t===13)&&size===1){v=dv.getUint8(p);if(v===255)v=null}
+    else if(t===3&&size===2)v=dv.getInt16(p,le);
+    else if((t===4||t===11)&&size===2){v=dv.getUint16(p,le);if(v===65535)v=null}
+    else if(t===5&&size===4)v=dv.getInt32(p,le);
+    else if((t===6||t===12)&&size===4){v=dv.getUint32(p,le);if(v===4294967295)v=null}
+    else if(t===8&&size===4)v=dv.getFloat32(p,le);
+    else if(t===9&&size===8)v=dv.getFloat64(p,le);
+    return v;
+  }
+  while(pos<end){
+    var h=dv.getUint8(pos++);
+    if(!(h&0x80)&&(h&0x40)){
+      var lt=h&15,dev=h&32;pos++;
+      var le=dv.getUint8(pos++)===0,g=dv.getUint16(pos,le);pos+=2;
+      var nf=dv.getUint8(pos++),fs=[],tot=0;
+      for(var i=0;i<nf;i++){fs.push({n:dv.getUint8(pos),s:dv.getUint8(pos+1),b:dv.getUint8(pos+2)});tot+=dv.getUint8(pos+1);pos+=3}
+      var ds=0;
+      if(dev){var nd=dv.getUint8(pos++);for(var j=0;j<nd;j++){ds+=dv.getUint8(pos+1);pos+=3}}
+      defs[lt]={le:le,g:g,fs:fs,tot:tot+ds};
+    }else{
+      var lt2=(h&0x80)?((h>>5)&3):(h&15),d=defs[lt2];
+      if(!d)throw new Error('FIT no válido');
+      var o=pos,vals={};
+      d.fs.forEach(function(f){vals[f.n]=rv(o,f.s,f.b,d.le);o+=f.s});
+      pos+=d.tot;
+      if(d.g===18&&!sess)sess=vals;
+      if(d.g===20){if(!rec0)rec0=vals;recN=vals}
+    }
+  }
+  var E=631065600;
+  if(sess&&sess[9]!=null){
+    return{start:(sess[2]+E)*1000,sec:(sess[7]!=null?sess[7]:sess[8])/1000,dist:sess[9]/100,hr:sess[16]||0};
+  }
+  if(rec0&&recN&&recN[5]!=null)return{start:(rec0[253]+E)*1000,sec:recN[253]-rec0[253],dist:recN[5]/100,hr:0};
+  throw new Error('El archivo no tiene una actividad');
+}
+function parseGpx(txt){
+  var x=new DOMParser().parseFromString(txt,'application/xml'),pts=x.getElementsByTagName('trkpt');
+  if(pts.length<2)throw new Error('El archivo no tiene ruta');
+  var d=0,pl=null,t0=null,t1=null,hr=[];
+  for(var i=0;i<pts.length;i++){
+    var la=parseFloat(pts[i].getAttribute('lat')),lo=parseFloat(pts[i].getAttribute('lon'));
+    if(pl){
+      var R=6371000,r=Math.PI/180,a=Math.sin((la-pl[0])*r/2),b=Math.sin((lo-pl[1])*r/2);
+      var c=a*a+Math.cos(la*r)*Math.cos(pl[0]*r)*b*b;d+=2*R*Math.asin(Math.sqrt(c));
+    }
+    pl=[la,lo];
+    var te=pts[i].getElementsByTagName('time')[0];
+    if(te){var tt=Date.parse(te.textContent);if(t0==null)t0=tt;t1=tt}
+    var he=pts[i].getElementsByTagName('hr')[0]||pts[i].getElementsByTagName('ns3:hr')[0];
+    if(he)hr.push(parseFloat(he.textContent));
+  }
+  if(t0==null)throw new Error('El archivo no tiene horas');
+  return{start:t0,sec:(t1-t0)/1000,dist:d,hr:hr.length?Math.round(hr.reduce(function(a,b){return a+b},0)/hr.length):0};
+}
+function parseTcx(txt){
+  var x=new DOMParser().parseFromString(txt,'application/xml'),laps=x.getElementsByTagName('Lap');
+  if(!laps.length)throw new Error('El archivo no tiene vueltas');
+  var d=0,s=0,hr=[];
+  for(var i=0;i<laps.length;i++){
+    var de=laps[i].getElementsByTagName('DistanceMeters')[0],te=laps[i].getElementsByTagName('TotalTimeSeconds')[0];
+    if(de)d+=parseFloat(de.textContent);if(te)s+=parseFloat(te.textContent);
+  }
+  var hs=x.getElementsByTagName('HeartRateBpm');
+  for(var k=0;k<hs.length;k++){var v=hs[k].getElementsByTagName('Value')[0];if(v)hr.push(parseFloat(v.textContent))}
+  var id=x.getElementsByTagName('Id')[0],st=id?Date.parse(id.textContent):(laps[0].getAttribute('StartTime')?Date.parse(laps[0].getAttribute('StartTime')):Date.now());
+  return{start:st,sec:s,dist:d,hr:hr.length?Math.round(hr.reduce(function(a,b){return a+b},0)/hr.length):0};
+}
+function importFile(f){
+  var ext=(f.name.split('.').pop()||'').toLowerCase();
+  var fr=new FileReader();
+  fr.onerror=function(){toast('No se pudo leer el archivo')};
+  fr.onload=function(){
+    try{
+      var r=ext==='fit'?parseFit(fr.result):(ext==='gpx'?parseGpx(fr.result):parseTcx(fr.result));
+      if(!(r.dist>50)||!(r.sec>30))throw new Error('Actividad demasiado corta');
+      var dt=new Date(r.start),sec=Math.round(r.sec);
+      openForm({date:dt.getFullYear()+'-'+pad(dt.getMonth()+1)+'-'+pad(dt.getDate()),time:pad(dt.getHours())+':'+pad(dt.getMinutes()),
+        min:Math.floor(sec/60),sec:sec%60,km:(Math.round(r.dist/10)/100).toFixed(2),
+        note:'Garmin'+(r.hr?' · FC media '+r.hr+' ppm':'')});
+      toast('Archivo leído: revisa los datos y guarda');
+    }catch(e){toast(e.message||'Archivo no válido')}
+  };
+  if(ext==='fit')fr.readAsArrayBuffer(f);else if(ext==='gpx'||ext==='tcx')fr.readAsText(f);
+  else{toast('Usa un archivo .fit, .gpx o .tcx')}
+}
+$('f-import').addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];e.target.value='';if(f)importFile(f)});
+$('b-import').addEventListener('click',function(){$('f-import').click()});
+
 function weekKey(ds){var d=parseD(ds);var wd=(d.getDay()+6)%7;d.setDate(d.getDate()-wd);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 function renderLog(){
   var all=data.sessions.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:(tOf(a)!==tOf(b)?(tOf(a)<tOf(b)?-1:1):(a.id<b.id?-1:1))});
