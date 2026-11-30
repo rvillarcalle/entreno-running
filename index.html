@@ -189,19 +189,19 @@ svg text{fill:var(--muted);font-size:10px;font-family:var(--ui)}
 .day.today .dn{background:var(--lime);color:var(--ink);font-weight:600}
 .day.sel:not(.today) .dn{background:var(--text);color:var(--bg);font-weight:600}
 .pills{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;min-height:12px}
-.pill{width:28px;height:5px;border-radius:99px;background:var(--pc);opacity:.28}
-.pill.on{opacity:1}
-.pill.race{width:32px;box-shadow:0 0 0 1.5px var(--c-race)}
+.cp{display:inline-block;width:28px;height:5px;border-radius:99px;background:var(--pc);opacity:.5}
+.cp.on{opacity:1}
+.cp.race{width:32px;box-shadow:0 0 0 1.5px var(--c-race)}
 .k-run{--pc:var(--c-run)}.k-str{--pc:var(--c-round)}.k-rest{--pc:var(--c-rest)}
-.ptag{display:inline-block;white-space:nowrap;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 9px;border-radius:99px;color:#fff;background:var(--pc);opacity:.3;margin-right:8px}
+.ptag{display:inline-block;white-space:nowrap;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 9px;border-radius:99px;color:#fff;background:var(--pc);opacity:.55;margin-right:8px}
 .ptag.on{opacity:1}
 .k-run .ptag,.ptag.k-run{color:var(--on-run)}.ptag.k-str{color:var(--on-round)}.ptag.k-rest{color:#fff}
 .plan-item .dsc{display:block;font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.4}
-.legend .pill{display:inline-block;width:22px}
 .sess{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.legend i.cp{width:28px;height:5px;border-radius:99px}
 
 /* navegación */
 .nav{flex:none;position:relative;width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;
@@ -381,7 +381,7 @@ button.done.neutral{color:var(--text);background:var(--fill);box-shadow:none}
   <section id="tab-plan" hidden>
     <div class="box" id="cal" style="gap:2px;padding:14px 10px 10px"></div>
     <div class="box" id="calday"></div>
-    <div class="legend"><span><i class="pill on k-run"></i>Running</span><span><i class="pill on k-str"></i>Musculación</span><span><i class="pill on k-rest"></i>Descanso</span><span style="flex-basis:100%"><i class="pill k-run"></i> transparente = pendiente · color pleno = hecho</span></div>
+    <div class="legend"><span><i class="cp on k-run"></i>Running</span><span><i class="cp on k-str"></i>Musculación</span><span><i class="cp on k-rest"></i>Descanso</span><span style="flex-basis:100%"><i class="cp k-run"></i> transparente = pendiente · color pleno = hecho</span></div>
         <div class="warn">Si el coxis, un gemelo o una tibia protestan, repite la semana anterior en vez de avanzar. Un día libre entre sesiones, siempre.</div>
     <p class="small-note">Cada sesión de running lleva calentamiento de 5' andando y 5' andando al final. El 20 de diciembre decide cómo afrontas los 7,5 km.</p>
   </section>
@@ -1191,7 +1191,7 @@ function renderPlan(){
     var ds=calM.y+'-'+pad(calM.m+1)+'-'+pad(d);
     var pl=dayPills(ds,pm,lg,td);
     h+='<button class="day'+(ds===td?' today':'')+(ds===calSel?' sel':'')+'" data-d="'+ds+'" aria-label="'+d+' de '+MONTHS[calM.m]+'"><span class="dn">'+d+'</span><span class="pills">'+
-       pl.slice(0,2).map(function(q){return '<i class="pill k-'+q.k+(q.on?' on':'')+(q.race?' race':'')+'"></i>'}).join('')+'</span></button>';
+       pl.slice(0,2).map(function(q){return '<i class="cp k-'+q.k+(q.on?' on':'')+(q.race?' race':'')+'"></i>'}).join('')+'</span></button>';
   }
   h+='</div>';
   $('cal').innerHTML=h;
