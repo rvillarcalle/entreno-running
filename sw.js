@@ -1,5 +1,5 @@
 /* Entreno Running · funciona sin conexión. Sube VERSION al publicar cambios. */
-var VERSION='entreno-v3';
+var VERSION='entreno-v4';
 var CORE=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png',
   'audio/cuenta_corre.mp3','audio/cuenta_ultima.mp3','audio/cuenta_anda.mp3','audio/cuenta_fin.mp3','audio/mitad.mp3'];
 self.addEventListener('install',function(e){

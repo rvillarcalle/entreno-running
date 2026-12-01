@@ -800,7 +800,9 @@ function prepAudio(cb){
   T.preparing=true;var tok2=T.tok;
   Promise.resolve(ensureBuf()).catch(function(){}).then(function(){
     if(tok2!==T.tok)return;
-    T.preparing=false;cb();
+    T.preparing=false;
+    if(!Object.keys(BUF).length){loadRaw();toast('Los avisos de voz no están cargados. Prueba «Probar sonido» en Opciones')}
+    cb();
   });
 }
 function resume(){
